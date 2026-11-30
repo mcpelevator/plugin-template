@@ -1,4 +1,4 @@
-name: Validate recipe
+name: Validate plugins
 on: [push, pull_request]
 permissions:
   contents: read
@@ -10,6 +10,16 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
-      - run: |
-          if [ ! -f recipe.json ]; then python3 init.py --repository "$GITHUB_REPOSITORY" --name example; fi
-          ./pack
+      - name: Pack every plugin
+        shell: bash
+        run: |
+          shopt -s nullglob
+          descriptors=(plugins/*/plugin.yaml)
+          if (( ${#descriptors[@]} == 0 )); then
+            python3 init.py --repository "$GITHUB_REPOSITORY" --name example
+            descriptors=(plugins/*/plugin.yaml)
+          fi
+          for descriptor in "${descriptors[@]}"; do
+            name=$(basename "$(dirname "$descriptor")")
+            ./pack "$name"
+          done

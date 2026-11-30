@@ -1,2 +1,4 @@
 plugin.mcpe.json
 .venv/
+dist/
+__pycache__/
