@@ -16,7 +16,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api "repos/$GITHUB_REPOSITORY/immutable-releases" --jq .enabled)" = true || { echo 'Enable release immutability in Settings → General → Releases'; exit 1; }
           tag=$(python3 -c 'import json; print("v" + json.load(open("recipe.json"))["version"])')
           gh release create "$tag" plugin.mcpe.json --draft --target "$GITHUB_SHA" --title "$tag" --notes "SDK-packed mcpelevator plugin."
           gh release edit "$tag" --draft=false
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .immutable)" = true || { echo "This release is mutable. Enable immutability and publish a new version."; exit 1; }
