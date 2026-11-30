@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       plugin:
-        description: Plugin directory name under plugins/
+        description: Plugin name from the YAML manifest
         required: true
         type: string
   workflow_call:
@@ -32,8 +32,9 @@ jobs:
       - name: Pack and test the chosen plugin
         run: |
           uv run --locked mcpe-plugin pack -- "$PLUGIN"
-          if [[ -d "plugins/$PLUGIN/tests" ]]; then
-            uv run --locked python -m unittest discover -s "plugins/$PLUGIN/tests" -v
+          directory=$(uv run --locked mcpe-plugin directory -- "$PLUGIN")
+          if [[ -d "$directory/tests" ]]; then
+            uv run --locked python -m unittest discover -s "$directory/tests" -v
           fi
       - name: Publish the immutable release
         env:

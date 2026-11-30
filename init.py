@@ -19,7 +19,7 @@ if not re.fullmatch("[a-z][a-z0-9]*(?:-[a-z0-9]+)*", name):
 namespace = "io.github." + owner.lower()
 directory = Path("plugins") / name
 directory.mkdir(parents=True, exist_ok=True)
-with (directory / "plugin.yaml").open("x", encoding="utf-8") as output:
+with (directory / "plugin.yml").open("x", encoding="utf-8") as output:
     output.write(f"""namespace: {namespace}
 name: {name}
 version: 0.1.0
@@ -31,4 +31,4 @@ manifest:
   urlField: url
   credentialField: token
 """)
-print(f"Created {directory}/plugin.yaml")
+print(f"Created {directory}/plugin.yml")

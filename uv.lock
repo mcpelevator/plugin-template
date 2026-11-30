@@ -3,35 +3,25 @@ revision = 5
 requires-python = ">=3.10"
 
 [[package]]
-name = "mcpe-plugin-publisher"
-version = "0.1.0"
-source = { directory = "tooling" }
-dependencies = [
-    { name = "pyyaml" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "pyyaml", specifier = ">=6.0.2,<7" }]
-
-[[package]]
 name = "mcpelevator-recipe"
 version = "0.1.0"
-source = { git = "https://github.com/pacnpal/mcpelevator.git?subdirectory=backend%2Fsdk&branch=main#652fb98dbe920ceb547023e5c829b76219b5407f" }
+source = { git = "https://github.com/pacnpal/mcpelevator.git?subdirectory=backend%2Fsdk&rev=7f6dd8a17cef8e64de202c4577a3397b1bdc19a1#7f6dd8a17cef8e64de202c4577a3397b1bdc19a1" }
+
+[package.optional-dependencies]
+publisher = [
+    { name = "pyyaml" },
+]
 
 [[package]]
 name = "plugin-authoring-tools"
 version = "0.0.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "mcpe-plugin-publisher" },
-    { name = "mcpelevator-recipe" },
+    { name = "mcpelevator-recipe", extra = ["publisher"] },
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "mcpe-plugin-publisher", directory = "tooling" },
-    { name = "mcpelevator-recipe", git = "https://github.com/pacnpal/mcpelevator.git?subdirectory=backend%2Fsdk&branch=main" },
-]
+requires-dist = [{ name = "mcpelevator-recipe", extras = ["publisher"], git = "https://github.com/pacnpal/mcpelevator.git?subdirectory=backend%2Fsdk&rev=7f6dd8a17cef8e64de202c4577a3397b1bdc19a1" }]
 
 [[package]]
 name = "pyyaml"

@@ -13,13 +13,11 @@ jobs:
       - name: Pack every plugin
         shell: bash
         run: |
-          shopt -s nullglob
-          descriptors=(plugins/*/plugin.yaml)
-          if (( ${#descriptors[@]} == 0 )); then
+          names=$(uv run --locked mcpe-plugin list)
+          if [[ -z "$names" ]]; then
             python3 init.py --repository "$GITHUB_REPOSITORY" --name example
-            descriptors=(plugins/*/plugin.yaml)
+            names=$(uv run --locked mcpe-plugin list)
           fi
-          for descriptor in "${descriptors[@]}"; do
-            name=$(basename "$(dirname "$descriptor")")
+          while IFS= read -r name; do
             ./pack "$name"
-          done
+          done <<< "$names"
