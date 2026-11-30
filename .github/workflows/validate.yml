@@ -13,10 +13,10 @@ jobs:
       - name: Pack every plugin
         shell: bash
         run: |
-          names=$(uv run --locked mcpe-plugin list)
+          names=$(./pack --list)
           if [[ -z "$names" ]]; then
             python3 init.py --repository "$GITHUB_REPOSITORY" --name example
-            names=$(uv run --locked mcpe-plugin list)
+            names=$(./pack --list)
           fi
           while IFS= read -r name; do
             ./pack "$name"
