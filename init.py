@@ -18,7 +18,7 @@ name = args.name or repo.lower().removeprefix("mcpelevator-plugin-")
 if not re.fullmatch("[a-z][a-z0-9]*(?:-[a-z0-9]+)*", name):
     parser.error("Supply --name with a lowercase package name")
 namespace = "io.github." + owner.lower()
-directory = Path("plugins") / name
+directory = Path(name)
 directory.mkdir(parents=True, exist_ok=True)
 with (directory / "plugin.yml").open("x", encoding="utf-8") as output:
     output.write(f"""namespace: {namespace}

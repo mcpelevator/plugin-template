@@ -14,7 +14,7 @@ uv run --locked mcpe-plugin list
 ./pack console
 ```
 
-The initializer derives the namespace from the GitHub origin. Supply `--repository OWNER/REPO` if your checkout has a different origin. It creates `plugins/<name>/plugin.yml`. You can move or rename that file. For example, discovery also finds `clients/desktop/studio.yml`. It scans regular YAML files exactly two directories below the root, accepts `.yml` and `.yaml`, and skips hidden paths, symlinks and unrelated configuration. Choose a unique plugin name within the repository. The workflow identifies each plugin by its YAML name.
+The initializer derives the namespace from the GitHub origin. Supply `--repository OWNER/REPO` if your checkout has a different origin. It creates `<name>/plugin.yml`. You can move or rename that file. For example, discovery also finds `desktop/studio.yml`. It scans regular YAML files in immediate subdirectories of the repository root, accepts `.yml` and `.yaml`, and skips hidden paths, symlinks and unrelated configuration. Choose a unique plugin name within the repository. The workflow identifies each plugin by its YAML name.
 
 ```yaml
 namespace: io.github.octo-lab
@@ -29,7 +29,7 @@ manifest:
   credentialField: token
 ```
 
-The first six fields supply the publisher metadata. The nested `manifest` contains the contribution-specific settings. Static recipes derive their permissions from the SDK contract. For worker packages supply the host API, requests, dependencies and contributions in `manifest` and put `worker: plugin.py` at the top level. For a skill pack use `guide: GUIDE.md`. Source paths are relative to the YAML file. A TypeScript worker uses `.mts` and requires the matching Node SDK at `node_modules/@mcpelevator/recipe`. Keep code and documentation next to the manifest. [Cloudflare worker example](https://github.com/mcpelevator/official-plugins/tree/main/plugins/cloudflare) · [SDK contribution contracts](https://github.com/mcpelevator/mcpelevator/tree/main/backend/sdk)
+The first six fields supply the publisher metadata. The nested `manifest` contains the contribution-specific settings. Static recipes derive their permissions from the SDK contract. For worker packages supply the host API, requests, dependencies and contributions in `manifest` and put `worker: plugin.py` at the top level. For a skill pack use `guide: GUIDE.md`. Source paths are relative to the YAML file. A TypeScript worker uses `.mts` and requires the matching Node SDK at `node_modules/@mcpelevator/recipe`. Keep code and documentation next to the manifest. [Cloudflare worker example](https://github.com/mcpelevator/official-plugins/tree/main/cloudflare) · [SDK contribution contracts](https://github.com/mcpelevator/mcpelevator/tree/main/backend/sdk)
 
 ## Publish and submit
 
