@@ -1,0 +1,11 @@
+[project]
+name = "plugin-authoring-tools"
+version = "0.0.0"
+requires-python = ">=3.10"
+dependencies = ["mcpelevator-recipe"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+mcpelevator-recipe = { git = "https://github.com/pacnpal/mcpelevator.git", branch = "main", subdirectory = "backend/sdk" }
