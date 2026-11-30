@@ -2,6 +2,10 @@
 
 This GitHub template starts a static **Add to client** recipe in your own public repository. You own its source, tests, issues, license and releases. Once you publish an immutable release, a gateway administrator can install it directly. Community discovery adds a review for each version.
 
+## Using a shared publisher repository
+
+A team can keep several plugins in an existing repository, each with its own source directory and qualified ID. The starter workflow packs the root recipe. In a shared repository, configure the publisher workflow to pack the chosen plugin directory and attach its output as `plugin.mcpe.json`. Use a distinct `vX.Y.Z` tag for each release across the repository. The registry can delegate several package names to the same numeric repository ID. [Shared-repository example and v1 version limits](https://github.com/pacnpal/mcpelevator-plugins/blob/main/CONTRIBUTING.md#can-several-plugins-live-in-one-repository)
+
 ## Create and pack the first version
 
 1. Choose **Use this template → Create a new repository**. Select your GitHub account or organization, make the repository public and clone it.
