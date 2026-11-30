@@ -18,8 +18,18 @@ name = args.name or repo.lower().removeprefix("mcpelevator-plugin-")
 if not re.fullmatch("[a-z][a-z0-9]*(?:-[a-z0-9]+)*", name):
     parser.error("Supply --name with a lowercase package name")
 namespace = "io.github." + owner.lower()
-doc = dict(kind="client.recipe@1", namespace=namespace, name=name, version="0.1.0",
-           urlField="url", credentialField="token")
-with Path("recipe.json").open("x") as output:
-    output.write(json.dumps(doc, indent=2) + "\n")
-print(f"Created {namespace}/{name} @ 0.1.0")
+directory = Path(name)
+directory.mkdir(parents=True, exist_ok=True)
+with (directory / "plugin.yml").open("x", encoding="utf-8") as output:
+    output.write(f"""namespace: {namespace}
+name: {json.dumps(name)}
+version: 0.1.0
+summary: Adds a {name} configuration to Add to client.
+license: MIT
+support: https://github.com/{owner}/{repo}/issues
+manifest:
+  kind: client.recipe@1
+  urlField: url
+  credentialField: token
+""")
+print(f"Created {directory}/plugin.yml")

@@ -1,22 +1,47 @@
 name: Publish plugin
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Plugin name from the YAML manifest
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      plugin:
+        required: true
+        type: string
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: publish-plugin-${{ inputs.plugin }}
+  cancel-in-progress: false
 jobs:
   release:
-    if: github.ref_name == github.event.repository.default_branch
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      PLUGIN: ${{ inputs.plugin }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
-      - run: ./pack
-      - name: Publish the verified file from this commit
+      - name: Pack and test the chosen plugin
+        run: |
+          uv run --locked mcpe-plugin pack -- "$PLUGIN"
+          directory=$(uv run --locked mcpe-plugin directory -- "$PLUGIN")
+          if [[ -d "$directory/tests" ]]; then
+            uv run --locked python -m unittest discover -s "$directory/tests" -v
+          fi
+      - name: Publish the immutable release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(python3 -c 'import json; print("v" + json.load(open("recipe.json"))["version"])')
-          gh release create "$tag" plugin.mcpe.json --draft --target "$GITHUB_SHA" --title "$tag" --notes "SDK-packed mcpelevator plugin."
+          tag=$(uv run --locked mcpe-plugin tag -- "$PLUGIN")
+          notes=$(uv run --locked mcpe-plugin info -- "$PLUGIN" | jq -er '.summary')
+          gh release create "$tag" "dist/$PLUGIN/plugin.mcpe.json" --draft --target "$GITHUB_SHA" --title "$tag" --notes "$notes"
           gh release edit "$tag" --draft=false
-          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .immutable)" = true || { echo "This release is mutable. Enable immutability and publish a new version."; exit 1; }
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .immutable)" = true

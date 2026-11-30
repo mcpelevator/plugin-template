@@ -1,15 +1,3 @@
 #!/usr/bin/env bash
 set -euo pipefail
-sdk='git+https://github.com/pacnpal/mcpelevator.git@af8ac2f494f33b43c28146b8eccf95ad89b4af15#subdirectory=backend/sdk'
-uvx --from "$sdk" mcpe-recipe validate recipe.json
-uvx --from "$sdk" mcpe-recipe pack recipe.json > plugin.mcpe.json
-python3 - <<'PY'
-import hashlib, json
-from pathlib import Path
-source = json.loads(Path("recipe.json").read_bytes())
-data = Path("plugin.mcpe.json").read_bytes()
-packed = json.loads(data)
-assert packed["id"] == source["namespace"] and packed["version"] == source["version"]
-assert packed["requests"] == ["endpoint.url", "credential.placeholder"] and "worker" not in packed
-print("SHA-256", hashlib.sha256(data).hexdigest())
-PY
+exec uv run --locked mcpe-plugin pack "$@"
