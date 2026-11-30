@@ -1,0 +1,22 @@
+name: Publish plugin
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+      - run: ./pack
+      - name: Publish the verified file from this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/immutable-releases" --jq .enabled)" = true || { echo 'Enable release immutability in Settings → General → Releases'; exit 1; }
+          tag=$(python3 -c 'import json; print("v" + json.load(open("recipe.json"))["version"])')
+          gh release create "$tag" plugin.mcpe.json --draft --target "$GITHUB_SHA" --title "$tag" --notes "SDK-packed mcpelevator plugin."
+          gh release edit "$tag" --draft=false
