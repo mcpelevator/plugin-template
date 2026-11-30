@@ -1,5 +1,6 @@
 """Create an SDK recipe using this publisher's GitHub repository identity."""
 import argparse
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -21,7 +22,7 @@ directory = Path("plugins") / name
 directory.mkdir(parents=True, exist_ok=True)
 with (directory / "plugin.yml").open("x", encoding="utf-8") as output:
     output.write(f"""namespace: {namespace}
-name: {name}
+name: {json.dumps(name)}
 version: 0.1.0
 summary: Adds a {name} configuration to Add to client.
 license: MIT
